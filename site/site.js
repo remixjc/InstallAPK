@@ -1,6 +1,7 @@
 const button = document.querySelector('#main-download')
 const other = document.querySelector('#other')
-const platform = navigator.userAgentData?.platform || navigator.platform
+const mobile = navigator.userAgentData?.mobile || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+const platform = mobile ? '' : navigator.userAgentData?.platform || navigator.platform
 function recommend(label, id) {
   button.lastElementChild.textContent = label
   button.href = id ? document.querySelector('[data-id="' + id + '"]').href : '#mac'
@@ -11,7 +12,7 @@ else if (/Mac/i.test(platform) && !navigator.maxTouchPoints) {
   navigator.userAgentData?.getHighEntropyValues(['architecture']).then(({architecture}) => {
     if (['arm','x86'].includes(architecture)) recommend('下载 macOS 版', architecture === 'arm' ? 'arm' : 'intel')
   }).catch(() => {})
-} else if (/Linux/i.test(platform) && /x86_64/.test(navigator.platform) && !/Android/.test(navigator.userAgent)) {
+} else if (/Linux/i.test(platform) && /x86_64/.test(navigator.platform)) {
   recommend('下载 Linux 版', 'linux')
 } else {
   other.href = '#guide'
