@@ -36,3 +36,17 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download the public installers and verify their checksums
+        run: |
+          base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+          for asset in SHA256SUMS.txt InstallAPK-macOS-{arm64,x64}.dmg InstallAPK-Windows-x64.exe InstallAPK-Linux-x64.{AppImage,deb}; do
+            curl --fail --location --silent --show-error --retry 3 --remote-name "$base/$asset"
+          done
+          sha256sum --check --strict SHA256SUMS.txt
