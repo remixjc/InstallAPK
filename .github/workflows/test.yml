@@ -26,6 +26,16 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: python3 scripts/adb.py
+      - name: Start ADB outside Electron to isolate server lifetime
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Linux) adb=".vendor/linux/adb" ;;
+            macOS) adb=".vendor/darwin/adb" ;;
+            Windows) adb=".vendor/win/adb.exe" ;;
+          esac
+          "$adb" start-server </dev/null >adb.log 2>&1
+          "$adb" devices -l
       - name: Exercise the Electron window
         if: runner.os != 'Linux'
         run: npm run smoke

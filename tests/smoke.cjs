@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 
 async function test() {
-  const app = await _electron.launch({ args: ['.'] })
+  const app = await _electron.launch({ args: ['.'], timeout: 45000 })
   try {
     const win = await app.firstWindow()
     win.setDefaultTimeout(9000)
@@ -59,12 +59,13 @@ async function test() {
       await win.click('#reset')
       await win.waitForSelector('#zone[data-state=idle]')
     }
-    console.log('Electron smoke passed')
+    console.log('Window checks passed, closing Electron')
   } catch (e) {
     console.error(await (await app.firstWindow()).locator('body').innerText())
     throw e
   } finally {
     await app.close()
+    console.log('Electron closed')
   }
 }
 test().catch(error => { console.error(error); process.exitCode = 1 })
