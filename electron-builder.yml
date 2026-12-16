@@ -1,0 +1,33 @@
+appId: io.github.remixjc.installapk
+productName: InstallAPK
+files:
+  - src/**/*
+asar: true
+npmRebuild: false
+mac:
+  target: dmg
+  artifactName: InstallAPK-macOS-${arch}.dmg
+  category: public.app-category.utilities
+  identity: "-"
+  hardenedRuntime: false
+  extraResources:
+    - from: .vendor/darwin
+      to: adb
+win:
+  target: nsis
+  artifactName: InstallAPK-Windows-${arch}.exe
+  extraResources:
+    - from: .vendor/win
+      to: adb
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+linux:
+  target: [AppImage, deb]
+  artifactName: InstallAPK-Linux-x64.${ext}
+  category: Utility
+  maintainer: remixjc <29914109+remixjc@users.noreply.github.com>
+  extraResources:
+    - from: .vendor/linux
+      to: adb

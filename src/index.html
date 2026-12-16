@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InstallAPK · 安装APK</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="renderer.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="icon.svg" width="31" alt=""><strong>InstallAPK</strong>
+    <button id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2q-1.5 1-1.5 2.5m0 3v.1"/></svg>连接帮助</button>
+  </header>
+  <main id="zone">
+    <img src="parcel.svg" alt="" id="parcel">
+    <div id="mark" hidden></div>
+    <h1 id="title" aria-live="polite">将 APK 文件拖到这里</h1>
+    <p id="description">或点击下方按钮选择本地文件</p>
+    <div class="actions">
+      <button id="reset" hidden>取消</button>
+      <button id="primary">
+        <svg viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 18l2-7h17l-2 8a1.5 1.5 0 0 1-1.5 1H5a2 2 0 0 1-2-2Z"/></svg>
+        <span>选择 APK 文件</span>
+      </button>
+    </div>
+  </main>
+  <footer>
+    <div class="phone"><svg viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></svg></div>
+    <div class="device">
+      <strong id="target">正在检测设备…</strong>
+      <select id="devices" aria-label="安装到设备" hidden></select>
+      <div id="status" role="status">请使用 USB 数据线连接安卓设备</div>
+    </div>
+    <button id="refresh" aria-label="重新检测设备" title="重新检测设备"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M20 10A8.3 8.3 0 0 0 5 7m-1 7a8.3 8.3 0 0 0 15 3"/></svg></button>
+  </footer>
+  <dialog aria-labelledby="guide">
+    <h2 id="guide">连接安卓设备</h2>
+    <ol>
+      <li>打开手机设置，在「关于手机」中连续点按版本号 7 次，进入开发者模式。</li>
+      <li>在「开发者选项」中开启「USB 调试」，使用支持数据传输的 USB 线连接电脑。</li>
+      <li>解锁手机，仅在信任这台电脑时允许 USB 调试。部分设备还需要开启「USB 安装」。</li>
+    </ol>
+    <p>仍未识别？请更换数据线或 USB 接口。Windows 可能需要厂商 USB 驱动，Linux 请检查设备访问权限。</p>
+    <form method="dialog"><button>知道了</button></form>
+  </dialog>
+</body>
+</html>

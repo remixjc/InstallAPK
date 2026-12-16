@@ -1,0 +1,73 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  build:
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, platform: mac, arch: arm64, adb: darwin/adb }
+          - { os: macos-latest, platform: mac, arch: x64, adb: darwin/adb }
+          - { os: windows-latest, platform: win, arch: x64, adb: win/adb.exe }
+          - { os: ubuntu-24.04, platform: linux, arch: x64, adb: linux/adb }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Match tag with application version
+        run: node -e "if('v'+require('./package.json').version !== process.env.GITHUB_REF_NAME) process.exit(1)"
+      - run: npm ci
+      - run: npm test
+      - name: Prepare and test ADB
+        shell: bash
+        run: |
+          python3 scripts/adb.py
+          .vendor/${{ matrix.adb }} version
+      - run: npm run build -- --${{ matrix.platform }} --${{ matrix.arch }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.platform }}-${{ matrix.arch }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            dist/*.dmg
+            dist/*.exe
+            dist/*.deb
+            dist/*.AppImage
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: packages
+      - name: Verify complete set and publish
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum InstallAPK-macOS-{arm64,x64}.dmg InstallAPK-Windows-x64.exe InstallAPK-Linux-x64.{AppImage,deb} > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "InstallAPK $GITHUB_REF_NAME" --generate-notes \
+            --notes "安装APK · [下载与使用指南](https://remixjc.github.io/InstallAPK/)
+
+          macOS 请按芯片选择 arm64（Apple Silicon）或 x64（Intel）。Windows 10/11 使用 exe，Linux x64 使用 AppImage 或 deb。内置 ADB。未提供 Apple 公证及 Windows 发布者签名，首次打开可能出现系统提示。"

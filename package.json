@@ -1,0 +1,22 @@
+{
+  "name": "installapk",
+  "version": "1.0.0",
+  "productName": "InstallAPK",
+  "description": "安装APK · 将本地 APK 拖放安装到 Android 设备",
+  "author": "remixjc",
+  "private": true,
+  "main": "src/main.cjs",
+  "scripts": {
+    "prepare:adb": "python3 scripts/adb.py",
+    "start": "electron .",
+    "test": "node --test tests/*.test.cjs",
+    "smoke": "node tests/smoke.cjs",
+    "build": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.0"
+  },
+  "homepage": "https://remixjc.github.io/InstallAPK/"
+}
